@@ -14,6 +14,10 @@ let foods = [];
 let leaderboard = [];
 let hasJoined = false;
 
+// Aktuální pozice kamery (ve světových souřadnicích)
+let cameraX = 0;
+let cameraY = 0;
+
 function resizeCanvas() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
@@ -25,10 +29,14 @@ resizeCanvas();
 // Posílání pozice myši na server
 canvas.addEventListener('mousemove', (event) => {
   const rect = canvas.getBoundingClientRect();
-  const x = event.clientX - rect.left;
-  const y = event.clientY - rect.top;
+  const screenX = event.clientX - rect.left;
+  const screenY = event.clientY - rect.top;
 
-  socket.emit('mouseMove', { x, y });
+  // Přepočet z obrazovkových souřadnic na světové
+  const worldX = screenX + cameraX;
+  const worldY = screenY + cameraY;
+
+  socket.emit('mouseMove', { x: worldX, y: worldY });
 });
 
 socket.on('state', (data) => {
@@ -119,9 +127,6 @@ function gameLoop() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   const me = getLocalPlayer();
-
-  let cameraX = 0;
-  let cameraY = 0;
 
   if (me) {
     // Kamera je centrovaná na hráče
