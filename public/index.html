@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="UTF-8" />
+  <title>Agar.io klon - Krok 1</title>
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #000;
+    }
+    canvas {
+      display: block;
+      background: #000;
+    }
+    #ui-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    }
+    #startScreen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: radial-gradient(circle at top, rgba(255,255,255,0.05), rgba(0,0,0,0.95));
+      pointer-events: auto;
+      text-align: center;
+    }
+    #startScreen h1 {
+      margin: 0 0 8px;
+      font-size: 32px;
+      letter-spacing: 1px;
+    }
+    #nameInput {
+      padding: 10px 14px;
+      border-radius: 6px;
+      border: none;
+      min-width: 220px;
+      max-width: 80vw;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+    }
+    #playButton {
+      padding: 10px 24px;
+      border-radius: 999px;
+      border: none;
+      background: #2ed573;
+      color: #000;
+      font-weight: 600;
+      font-size: 16px;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background 0.1s ease;
+      pointer-events: auto;
+    }
+    #playButton:hover {
+      background: #7bed9f;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+    }
+    #playButton:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+    #hud {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    #myScore {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    #leaderboard {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(0, 0, 0, 0.5);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      min-width: 160px;
+    }
+    #leaderboard h2 {
+      margin: 0 0 4px;
+      font-size: 14px;
+      text-align: center;
+    }
+    #leaderboardList {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    #leaderboardList li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="ui-overlay">
+    <div id="startScreen">
+      <h1>Agar.io klon</h1>
+      <input id="nameInput" type="text" maxlength="20" placeholder="Zadej jméno" autocomplete="off" />
+      <button id="playButton">Hrát</button>
+    </div>
+    <div id="hud">
+      <div id="myScore">Skóre: 0</div>
+      <div id="leaderboard">
+        <h2>TOP 5</h2>
+        <ol id="leaderboardList"></ol>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
+

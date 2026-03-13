@@ -1,0 +1,16 @@
+{
+  "name": "agar-clone",
+  "version": "1.0.0",
+  "description": "Jednoduchá 2D browser multiplayer hra inspirovaná Agar.io",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.0",
+    "socket.io": "^4.8.0"
+  }
+}
