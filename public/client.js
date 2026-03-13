@@ -8,6 +8,9 @@ const playButton = document.getElementById('playButton');
 const startScreen = document.getElementById('startScreen');
 const myScoreEl = document.getElementById('myScore');
 const leaderboardList = document.getElementById('leaderboardList');
+const joystick = document.getElementById('joystick');
+const joystickBase = document.getElementById('joystick-base');
+const joystickKnob = document.getElementById('joystick-knob');
 
 let players = {};
 let foods = [];
@@ -18,6 +21,11 @@ let hasJoined = false;
 let cameraX = 0;
 let cameraY = 0;
 
+// Stav joysticku
+let joystickActive = false;
+let joystickCenterX = 0;
+let joystickCenterY = 0;
+
 function resizeCanvas() {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
@@ -25,6 +33,10 @@ function resizeCanvas() {
 
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
+
+function sendMoveTarget(worldX, worldY) {
+  socket.emit('mouseMove', { x: worldX, y: worldY });
+}
 
 // Posílání pozice myši na server
 canvas.addEventListener('mousemove', (event) => {
@@ -36,7 +48,7 @@ canvas.addEventListener('mousemove', (event) => {
   const worldX = screenX + cameraX;
   const worldY = screenY + cameraY;
 
-  socket.emit('mouseMove', { x: worldX, y: worldY });
+  sendMoveTarget(worldX, worldY);
 });
 
 socket.on('state', (data) => {
@@ -85,6 +97,92 @@ nameInput.addEventListener('keydown', (event) => {
     joinGame();
   }
 });
+
+function initJoystick() {
+  if (!joystickBase || !joystickKnob) return;
+
+  const baseRect = joystickBase.getBoundingClientRect();
+  const maxRadius = baseRect.width / 2;
+
+  const updateKnobAndSend = (clientX, clientY) => {
+    const rect = joystickBase.getBoundingClientRect();
+    // Střed joysticku v souřadnicích obrazovky
+    joystickCenterX = rect.left + rect.width / 2;
+    joystickCenterY = rect.top + rect.height / 2;
+
+    let dx = clientX - joystickCenterX;
+    let dy = clientY - joystickCenterY;
+
+    const dist = Math.hypot(dx, dy);
+    if (dist > maxRadius) {
+      const factor = maxRadius / dist;
+      dx *= factor;
+      dy *= factor;
+    }
+
+    // Posun knoflíku
+    joystickKnob.style.transform =
+      `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+
+    // Vektor směru (normalizovaný)
+    const len = Math.hypot(dx, dy);
+    if (len < 5) {
+      // Příliš malý pohyb – nehneme se
+      const me = getLocalPlayer();
+      if (me) {
+        sendMoveTarget(me.x, me.y);
+      }
+      return;
+    }
+
+    const dirX = dx / len;
+    const dirY = dy / len;
+
+    // Cílový bod hodně daleko ve směru joysticku
+    const me = getLocalPlayer();
+    if (me) {
+      const TARGET_DISTANCE = 2000;
+      const targetX = me.x + dirX * TARGET_DISTANCE;
+      const targetY = me.y + dirY * TARGET_DISTANCE;
+      sendMoveTarget(targetX, targetY);
+    }
+  };
+
+  const handleStart = (event) => {
+    joystickActive = true;
+    const e = event.touches ? event.touches[0] : event;
+    updateKnobAndSend(e.clientX, e.clientY);
+    event.preventDefault();
+  };
+
+  const handleMove = (event) => {
+    if (!joystickActive) return;
+    const e = event.touches ? event.touches[0] : event;
+    updateKnobAndSend(e.clientX, e.clientY);
+    event.preventDefault();
+  };
+
+  const handleEnd = (event) => {
+    joystickActive = false;
+    joystickKnob.style.transform = 'translate(-50%, -50%)';
+    const me = getLocalPlayer();
+    if (me) {
+      // Zastavíme pohyb – cíl = aktuální pozice
+      sendMoveTarget(me.x, me.y);
+    }
+    if (event) {
+      event.preventDefault();
+    }
+  };
+
+  joystickBase.addEventListener('mousedown', handleStart);
+  window.addEventListener('mousemove', handleMove);
+  window.addEventListener('mouseup', handleEnd);
+
+  joystickBase.addEventListener('touchstart', handleStart, { passive: false });
+  window.addEventListener('touchmove', handleMove, { passive: false });
+  window.addEventListener('touchend', handleEnd, { passive: false });
+}
 
 function getLocalPlayer() {
   return players[socket.id];
@@ -152,4 +250,6 @@ function gameLoop() {
 }
 
 gameLoop();
+
+initJoystick();
 

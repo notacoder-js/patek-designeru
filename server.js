@@ -179,7 +179,8 @@ setInterval(() => {
       const ratio = larger.radius / smaller.radius;
 
       // Podmínka: větší je minimálně o 15 % větší a kruhy se překrývají
-      if (ratio >= 1.15 && dist < larger.radius) {
+      // (překrytí = vzdálenost středů je menší než součet poloměrů)
+      if (ratio >= 1.15 && dist < larger.radius + smaller.radius) {
         handlePlayerEat(larger, smaller);
       }
     }
